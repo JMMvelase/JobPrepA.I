@@ -1,0 +1,108 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Interview Results</h1>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+        </div>
+        
+        <!-- Interview summary card -->
+        <div class="card mb-5">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-9">
+                        <h2 class="h4">{{ interview_type.name }} Interview</h2>
+                        <p class="text-muted mb-2">
+                            <i class="fas fa-calendar me-2"></i>{{ interview.started_at.strftime('%B %d, %Y at %I:%M %p') }}
+                        </p>
+                        <div>
+                            <span class="badge bg-primary me-2">{{ responses|length }} Questions</span>
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-clock me-1"></i>
+                                {% set duration = (interview.completed_at - interview.started_at).total_seconds() // 60 %}
+                                {{ duration|int }} minutes
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="card bg-dark">
+                            <div class="card-body">
+                                <h3 class="h5 text-muted mb-1">Overall Score</h3>
+                                <div class="display-4 {% if interview.score >= 80 %}text-success{% elif interview.score >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                                    {{ "%.1f"|format(interview.score) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Overall feedback section -->
+        <div class="card mb-5">
+            <div class="card-header bg-dark">
+                <h3 class="h5 mb-0">Overall Feedback</h3>
+            </div>
+            <div class="card-body">
+                <div class="feedback-container">
+                    {{ interview.feedback|replace('\n', '<br>')|safe }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Individual responses section -->
+        <h3 class="mb-4">Response Details</h3>
+        
+        <div class="accordion" id="responsesAccordion">
+            {% for response in responses %}
+            <div class="accordion-item mb-3 border-0 response-card">
+                <h2 class="accordion-header" id="heading{{ response.id }}">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ response.id }}" aria-expanded="true" aria-controls="collapse{{ response.id }}">
+                        <div>
+                            <span class="h5">Question {{ loop.index }}</span>
+                            <div class="text-muted small">Score: {{ "%.1f"|format(response.score) }}</div>
+                        </div>
+                    </button>
+                </h2>
+                <div id="collapse{{ response.id }}" class="accordion-collapse collapse {% if loop.index == 1 %}show{% endif %}" aria-labelledby="heading{{ response.id }}" data-bs-parent="#responsesAccordion">
+                    <div class="accordion-body">
+                        <div class="mb-3">
+                            <h6 class="mb-2">Question:</h6>
+                            <p class="mb-3">{{ questions[response.question_id].text }}</p>
+                            
+                            {% if response.audio_path %}
+                            <audio controls class="w-100 mb-3" src="{{ url_for('get_audio', filename=response.audio_path) }}" controlsList="nodownload"></audio>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="mb-2">Your Response:</h6>
+                            <p>{{ response.transcription }}</p>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-9">
+                                <h6 class="mb-2">Feedback:</h6>
+                                <div class="feedback-container">
+                                    {{ response.feedback|replace('\n', '<br>')|safe }}
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <h6 class="mb-2">Score:</h6>
+                                <div class="score-display {% if response.score >= 80 %}score-good{% elif response.score >= 60 %}score-medium{% else %}score-poor{% endif %}">
+                                    {{ "%.1f"|format(response.score) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

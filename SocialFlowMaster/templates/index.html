@@ -1,0 +1,144 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row align-items-center">
+    <div class="col-lg-6">
+        <div class="p-4">
+            <h1 class="display-4 fw-bold mb-4">Practice Interviews with AI Feedback</h1>
+            <p class="lead mb-4">Improve your interview skills with our AI-powered interview simulator. Get real-time feedback on your responses and track your progress over time.</p>
+            
+            {% if session.user_id %}
+            <h2 class="h4 mb-3">Start a new interview</h2>
+            <form action="{{ url_for('start_interview') }}" method="post">
+                <div class="mb-3">
+                    <label for="interview_type" class="form-label">Choose interview type</label>
+                    <select class="form-select" id="interview_type" name="interview_type_id" required>
+                        <option value="" selected disabled>Select an interview type</option>
+                        {% for type in interview_types %}
+                        <option value="{{ type.id }}">{{ type.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">Each type has questions tailored to different job roles and skills.</div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Start Interview</button>
+            </form>
+            {% else %}
+            <div class="d-grid gap-2 d-md-flex">
+                <button class="btn btn-primary btn-lg px-4 me-md-2" data-bs-toggle="modal" data-bs-target="#registerModal">Register to Start</button>
+                <button class="btn btn-outline-secondary btn-lg px-4" data-bs-toggle="modal" data-bs-target="#loginModal">Login</button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-lg border-0 rounded-lg p-3 mb-5">
+            <div class="card-body">
+                <h3 class="mb-4">How It Works</h3>
+                <div class="d-flex align-items-start mb-4">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="fas fa-microphone fa-2x text-primary"></i>
+                    </div>
+                    <div>
+                        <h4 class="h5">Audio Interaction</h4>
+                        <p>Answer interview questions verbally just like in a real interview. Our system will record and analyze your responses.</p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start mb-4">
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="fas fa-chart-line fa-2x text-success"></i>
+                    </div>
+                    <div>
+                        <h4 class="h5">AI Analysis</h4>
+                        <p>Get detailed feedback on your responses, including clarity, content, and delivery suggestions.</p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start mb-4">
+                    <div class="bg-info bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="fas fa-history fa-2x text-info"></i>
+                    </div>
+                    <div>
+                        <h4 class="h5">Track Progress</h4>
+                        <p>Review past interviews, see improvement over time, and identify areas to focus on.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5 pt-3">
+    <div class="col-12">
+        <h2 class="text-center mb-5">Interview Types</h2>
+    </div>
+    
+    {% for type in interview_types %}
+    <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card h-100 interview-card">
+            <div class="card-body">
+                <h3 class="h5 card-title">{{ type.name }}</h3>
+                <p class="card-text">{{ type.description }}</p>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                {% if session.user_id %}
+                <form action="{{ url_for('start_interview') }}" method="post">
+                    <input type="hidden" name="interview_type_id" value="{{ type.id }}">
+                    <button type="submit" class="btn btn-outline-primary w-100">Start Interview</button>
+                </form>
+                {% else %}
+                <button class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#loginModal">Login to Start</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row mt-5 pt-3 bg-dark bg-opacity-10 rounded-3 p-4">
+    <div class="col-lg-8 mx-auto text-center">
+        <h2 class="mb-4">Key Features</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="p-3">
+                    <i class="fas fa-comment-dots fa-3x mb-3 text-primary"></i>
+                    <h3 class="h5">Speech Recognition</h3>
+                    <p>Our advanced speech recognition technology accurately transcribes your responses.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="p-3">
+                    <i class="fas fa-brain fa-3x mb-3 text-primary"></i>
+                    <h3 class="h5">AI Feedback</h3>
+                    <p>Get personalized feedback on your responses from our AI engine.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="p-3">
+                    <i class="fas fa-save fa-3x mb-3 text-primary"></i>
+                    <h3 class="h5">Interview Recording</h3>
+                    <p>Review your past interviews with full recordings and transcripts.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Initialize default data on first load -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if this is the first time loading the page
+    if (!localStorage.getItem('setupComplete')) {
+        fetch('/setup_defaults')
+            .then(response => response.json())
+            .then(data => {
+                console.log('Setup complete:', data.message);
+                localStorage.setItem('setupComplete', 'true');
+            })
+            .catch(error => {
+                console.error('Error setting up defaults:', error);
+            });
+    }
+});
+</script>
+{% endblock %}
