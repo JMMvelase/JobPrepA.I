@@ -1,12 +1,16 @@
 import os
 import json
 from openai import OpenAI
+from dotenv import load_dotenv
 
+
+load_dotenv()
 # The newest OpenAI model is "gpt-4o" which was released May 13, 2024.
 # Do not change this unless explicitly requested by the user
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 openai = OpenAI(api_key=OPENAI_API_KEY)
 
+ 
 def analyze_interview_response(question, response, keywords=None):
     """
     Analyze an interview response using OpenAI
